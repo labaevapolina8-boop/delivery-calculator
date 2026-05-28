@@ -14,9 +14,41 @@ const CITIES = [
 ];
 
 const PACKAGE_SIZES = [
-  { id: "S" as const, label: "S", dimensions: "25×15×10 см" },
-  { id: "M" as const, label: "M", dimensions: "35×25×15 см" },
-  { id: "L" as const, label: "L", dimensions: "45×30×20 см" },
+  {
+    id: "S" as const,
+    label: "S",
+    limits: ["Вес ≤ 2 кг", "Сумма ≤ 50 см", "Макс. сторона ≤ 25 см"],
+  },
+  {
+    id: "M" as const,
+    label: "M",
+    limits: ["Вес ≤ 5 кг", "Сумма ≤ 75 см", "Макс. сторона ≤ 35 см"],
+  },
+  {
+    id: "L" as const,
+    label: "L",
+    limits: ["Вес ≤ 12 кг", "Сумма ≤ 95 см", "Макс. сторона ≤ 45 см"],
+  },
+  {
+    id: "XL" as const,
+    label: "XL",
+    limits: ["Вес ≤ 15 кг", "Сумма ≤ 145 см", "Макс. сторона ≤ 60 см"],
+  },
+  {
+    id: "XXL" as const,
+    label: "XXL",
+    limits: ["Вес ≤ 20 кг", "Сумма ≤ 200 см", "Макс. сторона ≤ 150 см"],
+  },
+  {
+    id: "XXL+" as const,
+    label: "XXL+",
+    limits: ["Вес ≤ 30 кг", "Сумма ≤ 300 см", "Макс. сторона ≤ 110 см"],
+  },
+  {
+    id: "КГТ" as const,
+    label: "КГТ",
+    limits: ["Вес ≤ 200 кг", "Сумма ≤ 500 см", "Макс. сторона ≤ 300 см"],
+  },
 ];
 
 function ChevronDown({ className }: { className?: string }) {
@@ -195,7 +227,7 @@ export default function DeliveryCalculator() {
           <legend className="mb-3 text-sm font-medium text-slate-700">
             Размер посылки
           </legend>
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+          <div className="grid grid-cols-3 justify-items-start gap-1 sm:grid-cols-4 lg:grid-cols-5">
             {PACKAGE_SIZES.map((pkg) => {
               const selected = packageSize === pkg.id;
               return (
@@ -204,26 +236,37 @@ export default function DeliveryCalculator() {
                   type="button"
                   onClick={() => setPackageSize(pkg.id)}
                   aria-pressed={selected}
-                  className={`group flex flex-col items-start rounded-xl border-2 px-4 py-4 text-left transition-all ${
+                  className={`group relative h-20 w-full max-w-[108px] rounded-xl border-2 text-left [perspective:1000px] transition-all ${
                     selected
                       ? "border-blue-600 bg-blue-50 shadow-sm"
                       : "border-slate-200 bg-white hover:border-blue-300 hover:bg-slate-50"
                   }`}
                 >
-                  <span
-                    className={`mb-1 text-2xl font-bold ${
-                      selected ? "text-blue-600" : "text-slate-800"
-                    }`}
-                  >
-                    {pkg.label}
-                  </span>
-                  <span
-                    className={`text-sm ${
-                      selected ? "text-blue-700/80" : "text-slate-500"
-                    }`}
-                  >
-                    {pkg.dimensions}
-                  </span>
+                  <div className="relative h-full w-full [transform-style:preserve-3d] transition-transform duration-500 ease-out group-hover:[transform:rotateY(180deg)]">
+                    <div className="absolute inset-0 flex items-center justify-center rounded-[10px] px-1.5 py-1.5 [backface-visibility:hidden]">
+                      <span
+                        className={`text-base font-bold ${
+                          selected ? "text-blue-600" : "text-slate-800"
+                        }`}
+                      >
+                        {pkg.label}
+                      </span>
+                    </div>
+                    <div className="absolute inset-0 rounded-[10px] px-1.5 py-1 [backface-visibility:hidden] [transform:rotateY(180deg)]">
+                      <div className="flex h-full flex-col items-center justify-center gap-0 text-center">
+                        {pkg.limits.map((limit) => (
+                          <p
+                            key={limit}
+                            className={`text-[9px] leading-3 ${
+                              selected ? "text-blue-700/80" : "text-slate-500"
+                            }`}
+                          >
+                            {limit}
+                          </p>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
                 </button>
               );
             })}
@@ -240,6 +283,10 @@ export default function DeliveryCalculator() {
       </div>
 
       <section aria-label="Результаты расчёта" className="mt-8">
+        <p className="mb-3 text-xs leading-5 text-slate-400">
+          *Указаны средние сроки доставки с учетом ежедневной отгрузки заказов
+          продавцом
+        </p>
         {!calculated ? (
           <div className="rounded-2xl border border-dashed border-slate-200 bg-slate-50/50 px-6 py-12 text-center">
             <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-blue-100 text-blue-600">
